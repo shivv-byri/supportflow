@@ -2,6 +2,7 @@ import { once } from 'node:events'
 import { createApp } from './app.js'
 import { connectDatabase, disconnectDatabase } from './config/database.js'
 import { readEnvironment } from './config/env.js'
+import { installShutdownHandlers } from './shutdown.js'
 
 async function closeDatabase() {
   try {
@@ -42,15 +43,7 @@ async function startServer() {
     return
   }
 
-  let stopping = false
-  function stopServer() {
-    if (stopping) return
-    stopping = true
-    server.close(closeDatabase)
-  }
-
-  process.once('SIGINT', stopServer)
-  process.once('SIGTERM', stopServer)
+  installShutdownHandlers(server, disconnectDatabase)
   console.log(`SupportFlow API listening on http://127.0.0.1:${config.port}.`)
 }
 
